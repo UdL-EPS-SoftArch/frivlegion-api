@@ -9,6 +9,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import org.springframework.data.rest.core.annotation.Description;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
@@ -27,20 +28,24 @@ public class Score extends UriEntity<Long> {
     @ManyToOne(optional = false)
     @JsonIdentityReference(alwaysAsId = true)
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Description("READ_ONLY owner taken from the JWT; never send it in the body.")
     private Player player;
 
     @NotNull
     @ManyToOne(optional = false)
     @JsonIdentityReference(alwaysAsId = true)
+    @Description("Absolute game URI, e.g. http://localhost:8080/games/snake.")
     private Game game;
 
     @NotNull
     @PositiveOrZero
     @Column(nullable = false)
+    @Description("Points achieved in the play (integer >= 0).")
     private Integer scoreValue;
 
     @CreatedDate
     @DateTimeFormat
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Description("Server-managed timestamp set on creation; never send it.")
     private LocalDateTime achievedAt;
 }
