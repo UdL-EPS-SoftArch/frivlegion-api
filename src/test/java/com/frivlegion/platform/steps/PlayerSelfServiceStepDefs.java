@@ -19,6 +19,8 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -79,6 +81,25 @@ public class PlayerSelfServiceStepDefs {
     @When("{string} changes the email of {string} to {string}")
     public void changesTheEmailOf(String actor, String target, String email) throws Throwable {
         patchPlayer(actor, target, Map.of("email", email));
+    }
+
+    @When("{string} changes the password of {string} to {string}")
+    public void changesThePasswordOf(String actor, String target, String password) throws Throwable {
+        patchPlayer(actor, target, Map.of("password", password));
+    }
+
+    @Then("{string} can log in with password {string}")
+    public void canLogInWithPassword(String username, String password) throws Exception {
+        AuthenticationStepDefs.currentToken = null;
+        String token = AuthenticationStepDefs.login(stepDefs.mockMvc, username, password);
+        assertNotNull(token, "Expected " + username + " to log in with password " + password);
+    }
+
+    @Then("{string} can no longer log in with password {string}")
+    public void canNoLongerLogInWithPassword(String username, String password) throws Exception {
+        AuthenticationStepDefs.currentToken = null;
+        String token = AuthenticationStepDefs.login(stepDefs.mockMvc, username, password);
+        assertNull(token, "Expected " + username + " to be rejected with password " + password);
     }
 
     @When("{string} tries to make themselves an admin")

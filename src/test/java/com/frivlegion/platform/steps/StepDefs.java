@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.frivlegion.platform.FrivLegionApplication;
+import com.frivlegion.platform.config.PlayerPasswordRequestFilter;
 import com.frivlegion.platform.domain.Player;
 import com.frivlegion.platform.repository.PlayerRepository;
 import tools.jackson.databind.ObjectMapper;
@@ -55,6 +56,7 @@ public class StepDefs {
     public void setup() {
         this.mockMvc = MockMvcBuilders
                 .webAppContextSetup(this.wac)
+                .addFilters(this.wac.getBean(PlayerPasswordRequestFilter.class))
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .build();
         AuthenticationStepDefs.setMockMvc(this.mockMvc);
