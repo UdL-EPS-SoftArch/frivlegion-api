@@ -41,5 +41,5 @@ Feature: REST/HAL write contract for scores and game states
     And the ALPS profile documents the description "Absolute game URI, e.g. http://localhost:8080/games/snake."
     When a client requests the ALPS profile for "gameStates"
     Then the ALPS profile documents field "payload"
-    And the ALPS profile documents the description "Game progress serialized as a JSON string (<= 65535 chars)."
+    And the ALPS profile documents the description "Game progress serialized as a JSON string (valid JSON, <= 65535 chars)."
     And the ALPS profile documents the read-only owner

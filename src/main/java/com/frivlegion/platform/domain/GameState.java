@@ -2,6 +2,7 @@ package com.frivlegion.platform.domain;
 
 import com.fasterxml.jackson.annotation.JsonIdentityReference;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.frivlegion.platform.validation.JsonText;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -42,8 +43,9 @@ public class GameState extends UriEntity<Long> {
     public static final int MAX_PAYLOAD_LENGTH = 65_535;
 
     @Length(max = MAX_PAYLOAD_LENGTH)
+    @JsonText
     @Column(columnDefinition = "TEXT")
-    @Description("Game progress serialized as a JSON string (<= 65535 chars).")
+    @Description("Game progress serialized as a JSON string (valid JSON, <= 65535 chars).")
     private String payload;
 
     @LastModifiedDate
