@@ -76,7 +76,7 @@ Pushing to `main` deploys the app `frivlegion` to Fly.io through GitHub Actions 
 | `DATABASE_URL` | Recommended | `postgres://user:password@host[:port]/db[?sslmode=require]`. When set, the app uses PostgreSQL and Flyway migrates it; otherwise it falls back to in-memory H2 and **all data is lost whenever the machine stops** (`auto_stop_machines`). |
 | `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Optional | Creates (or promotes) that account as administrator at startup, so the catalog can be managed through `/games`. |
 
-CORS origins for production are in `src/main/resources/application-flyio.yml` (`allowed-origins`); update them with the real frontend URL.
+CORS origins for production are configured in `src/main/resources/application-flyio.yml` via `allowed-origins: ${ALLOWED_ORIGINS:...}`. Set the Fly.io secret `ALLOWED_ORIGINS` (comma-separated, supports `*` wildcard patterns like `https://app-*.vercel.app`) to the real frontend URL(s); if unset, it falls back to common FrivLegion Vercel defaults.
 
 ## CI/CD and Testing
 
