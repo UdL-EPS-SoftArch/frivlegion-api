@@ -53,7 +53,7 @@ public class GameStateOwnershipStepDefs {
         gameState = new GameState();
         gameState.setPlayer(owner);
         gameState.setGame(game);
-        gameState.setPayload("original");
+        gameState.setPayload("{\"level\":1}");
         gameState = gameStateRepository.save(gameState);
     }
 

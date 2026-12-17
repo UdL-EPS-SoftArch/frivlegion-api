@@ -30,7 +30,8 @@ Accept: application/hal+json
 - `version`, `id`, `achievedAt`, `updatedAt`, `created` and `modified` are
   **server-managed**. Do not send them; if present they are ignored.
 - `payload` in `GameState` is a **JSON string** (the JSON is serialized, not
-  embedded as an object).
+  embedded as an object). It must parse as one well-formed JSON document and be
+  at most 65535 characters; otherwise the API answers `400` (see section 4.1).
 
 ## 2. `POST /scores` — submit a score
 
@@ -87,7 +88,7 @@ Request body:
 | Field     | Type   | In request | Notes                                          |
 |-----------|--------|------------|------------------------------------------------|
 | `game`    | URI    | required   | Absolute game self link (`.../games/{slug}`).  |
-| `payload` | string | required   | JSON serialized as a string (≤ 65535 chars).   |
+| `payload` | string | required   | Valid JSON serialized as a string (≤ 65535 chars). |
 | `player`  | URI    | forbidden  | READ_ONLY, taken from the JWT.                 |
 | `id`, `updatedAt`, `version` | — | forbidden | Server-managed.             |
 
@@ -136,7 +137,7 @@ Request body:
 | Field     | Type   | In request | Notes                                     |
 |-----------|--------|------------|-------------------------------------------|
 | `game`    | URI    | required   | Same absolute game self link.             |
-| `payload` | string | required   | New JSON state, serialized as a string.   |
+| `payload` | string | required   | New valid JSON state, serialized as a string (≤ 65535 chars). |
 | `player`  | URI    | forbidden  | READ_ONLY; the persisted owner is kept.   |
 | `updatedAt`, `version` | — | forbidden | Server-managed.            |
 
@@ -151,6 +152,59 @@ curl -X PATCH http://localhost:8080/gameStates/7 \
   -H "Accept: application/hal+json" \
   -d '{"game":"http://localhost:8080/games/snake","payload":"{\"level\":4}"}'
 ```
+
+Sending `If-Match` is optional but recommended (see 4.2): without it the
+update always wins, even over newer progress saved from another tab.
+
+### 4.1 Invalid payload → `400`
+
+A `payload` that is not valid JSON (e.g. `"level 3"` or `"{\"a\":1} x"`) or
+is longer than 65535 characters is rejected on `POST`, `PATCH` and `PUT`, and
+the stored state is left untouched:
+
+```json
+{
+  "errors": [
+    {
+      "entity": "GameState",
+      "property": "payload",
+      "invalidValue": "level 3",
+      "message": "must be a valid JSON document"
+    }
+  ]
+}
+```
+
+The over-length message is `length must be between 0 and 65535`.
+
+### 4.2 Concurrent saves (optimistic locking) → `409`
+
+`version` stays server-managed and is **not** part of the JSON body. It is
+published as the `ETag` response header of `GET /gameStates/{id}`, e.g.
+`ETag: "0"`. The header is exposed through CORS,
+so the frontend can read it.
+
+To avoid overwriting newer progress, send it back in `If-Match`:
+
+```bash
+curl -X PATCH http://localhost:8080/gameStates/7 \
+  -H "Authorization: Bearer $JWT" \
+  -H "Content-Type: application/json" \
+  -H 'If-Match: "0"' \
+  -d '{"payload":"{\"level\":4}"}'
+```
+
+If another request (e.g. a second tab) saved the state in between, the ETag
+no longer matches and the API answers `409 Conflict` without changing the
+stored state:
+
+```json
+{ "message": "The resource was modified by another request; reload it and retry with its current ETag" }
+```
+
+The client should then `GET` the state again (new payload and ETag) and decide
+whether to retry. Two writes that race past the ETag check are also caught by
+JPA optimistic locking and answer the same `409`.
 
 ## 5. Read side used by the bridge
 

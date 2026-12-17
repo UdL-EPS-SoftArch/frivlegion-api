@@ -63,7 +63,7 @@ public class GameStateSlugBridgeStepDefs {
         GameState state = new GameState();
         state.setPlayer(owner);
         state.setGame(game);
-        state.setPayload("original");
+        state.setPayload("{\"level\":1}");
         persistedState = gameStateRepository.save(state);
         selfHref = null;
     }

@@ -86,6 +86,8 @@ public class WebSecurityConfig {
         corsConfiguration.setAllowedOriginPatterns(Arrays.asList(allowedOrigins));
         corsConfiguration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         corsConfiguration.setAllowedHeaders(List.of("*"));
+        // ETag lets the frontend send If-Match on updates to detect stale writes (#62).
+        corsConfiguration.setExposedHeaders(List.of("ETag", "Location"));
         corsConfiguration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", corsConfiguration);

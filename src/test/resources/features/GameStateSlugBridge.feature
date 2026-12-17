@@ -4,7 +4,7 @@ Feature: Game state progress by game slug for the iframe bridge
     Given "bridge-owner" has saved the game state for "bridge-game"
     When "bridge-owner" requests their game state for game "bridge-game" by slug
     Then the game state lookup succeeds with a self link
-    And the game state lookup returns payload "original"
+    And the game state lookup returns payload "{\"level\":1}"
     And the self link addresses the persisted game state
 
   Scenario: Lookup returns not found when no progress is saved
@@ -30,7 +30,7 @@ Feature: Game state progress by game slug for the iframe bridge
 
   Scenario: Another player cannot overwrite progress even with a forged body
     Given "bridge-owner" has saved the game state for "bridge-game"
-    When "bridge-intruder" updates the game state of "bridge-owner" for "bridge-game" with payload "hacked"
+    When "bridge-intruder" updates the game state of "bridge-owner" for "bridge-game" with payload "{\"level\":99}"
     Then the game state update is rejected
-    And the game state for "bridge-owner" and "bridge-game" has payload "original"
+    And the game state for "bridge-owner" and "bridge-game" has payload "{\"level\":1}"
     And the game state for "bridge-owner" and "bridge-game" is still owned by "bridge-owner"
