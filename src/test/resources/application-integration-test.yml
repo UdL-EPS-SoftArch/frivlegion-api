@@ -5,3 +5,8 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
+
+# application.yml requires JWT_SECRET with no fallback (#40), so this profile, which starts the
+# whole application against PostgreSQL, needs its own test-only secret (#80).
+jwt:
+  secret: integration-test-secret-key-long-enough-for-hmac-sha-signing-2026
