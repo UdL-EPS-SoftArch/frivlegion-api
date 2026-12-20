@@ -10,7 +10,7 @@ import lombok.EqualsAndHashCode;
 import org.springframework.data.rest.core.annotation.Description;
 import org.springframework.format.annotation.DateTimeFormat;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Entity
 @Table(name = "player_game_stats", uniqueConstraints = @UniqueConstraint(
@@ -49,5 +49,5 @@ public class PlayerGameStats extends UriEntity<Long> {
     @DateTimeFormat
     @Column(name = "last_played_at")
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    private LocalDateTime lastPlayedAt;
+    private Instant lastPlayedAt;
 }
