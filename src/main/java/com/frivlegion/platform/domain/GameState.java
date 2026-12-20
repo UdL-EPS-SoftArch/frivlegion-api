@@ -13,7 +13,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.data.rest.core.annotation.Description;
 import org.springframework.format.annotation.DateTimeFormat;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(
@@ -52,5 +52,5 @@ public class GameState extends UriEntity<Long> {
     @DateTimeFormat
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Description("Server-managed last update timestamp; never send it.")
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
 }

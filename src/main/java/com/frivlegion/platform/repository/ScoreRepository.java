@@ -14,6 +14,8 @@ public interface ScoreRepository extends CrudRepository<Score, Long>, PagingAndS
 
     List<Score> findByGameIdOrderByScoreValueDesc(String gameId);
 
+    Optional<Score> findByEventId(String eventId);
+
     @RestResource(exported = false)
     List<Score> findByGameId(String gameId);
 

@@ -79,9 +79,31 @@ public class AutomaticScoreReportingStepDefs {
             .andDo(print());
     }
 
+    @When("the minigame SDK submits a score of {int} with eventId {string}")
+    public void theMinigameSdkSubmitsAScoreWithEventId(int value, String eventId) throws Throwable {
+        String body = stepDefs.mapper.writeValueAsString(Map.of(
+            "game", game.getUri(),
+            "scoreValue", value,
+            "eventId", eventId));
+
+        stepDefs.result = stepDefs.mockMvc.perform(
+                post("/scores")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(body)
+                    .characterEncoding(StandardCharsets.UTF_8)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .with(AuthenticationStepDefs.authenticate()))
+            .andDo(print());
+    }
+
     @Then("the system should validate the player's session and token")
     public void theSystemShouldValidateThePlayersSessionAndToken() throws Throwable {
         stepDefs.result.andExpect(status().isCreated());
+    }
+
+    @Then("the score submission returns {int}")
+    public void theScoreSubmissionReturns(int code) throws Throwable {
+        stepDefs.result.andExpect(status().is(code));
     }
 
     @Then("the system should update the personal record with the new score of {int}")

@@ -113,7 +113,6 @@ public class PlayerEventHandler {
         playerGameStatsRepository.deleteAll(playerGameStatsRepository.findByPlayerId(player.getId()));
         scoreRepository.deleteAll(scoreRepository.findByPlayerId(player.getId()));
         gameStateRepository.deleteAll(gameStateRepository.findByPlayerId(player.getId()));
-        recordRepository.deleteAll(recordRepository.findByOwnedById(player.getId()));
     }
 
     @HandleAfterSave

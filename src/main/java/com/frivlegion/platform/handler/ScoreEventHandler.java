@@ -11,7 +11,9 @@ import org.springframework.data.rest.core.annotation.HandleBeforeCreate;
 import org.springframework.data.rest.core.annotation.HandleBeforeDelete;
 import org.springframework.data.rest.core.annotation.HandleBeforeSave;
 import org.springframework.data.rest.core.annotation.RepositoryEventHandler;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 
@@ -33,7 +35,19 @@ public class ScoreEventHandler {
 
     @HandleBeforeCreate
     public void handleScorePreCreate(Score score) {
-        score.setPlayer(currentPlayer.require());
+        Player player = currentPlayer.require();
+        score.setPlayer(player);
+        if (score.getEventId() != null && !score.getEventId().isBlank()) {
+            scoreRepository.findByEventId(score.getEventId()).ifPresent(existing -> {
+                if (existing.getPlayer() != null && existing.getPlayer().getId() != null
+                    && existing.getPlayer().getId().equals(player.getId())) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "A score with this eventId already exists");
+                }
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "A score with this eventId already exists");
+            });
+        }
     }
 
     @HandleAfterCreate
