@@ -2,6 +2,7 @@ package com.frivlegion.platform.handler;
 
 import com.frivlegion.platform.domain.Player;
 import com.frivlegion.platform.domain.Score;
+import com.frivlegion.platform.repository.PlayerGameStatsRepository;
 import com.frivlegion.platform.repository.ScoreRepository;
 import com.frivlegion.platform.security.CurrentPlayer;
 import org.junit.jupiter.api.AfterEach;
@@ -20,7 +21,9 @@ import static org.mockito.Mockito.when;
 class ScoreEventHandlerTest {
 
     private final ScoreRepository scoreRepository = mock(ScoreRepository.class);
-    private final ScoreEventHandler handler = new ScoreEventHandler(scoreRepository, new CurrentPlayer());
+    private final PlayerGameStatsRepository playerGameStatsRepository = mock(PlayerGameStatsRepository.class);
+    private final ScoreEventHandler handler =
+        new ScoreEventHandler(scoreRepository, playerGameStatsRepository, new CurrentPlayer());
 
     @AfterEach
     void clearContext() {
