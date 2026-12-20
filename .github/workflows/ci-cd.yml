@@ -39,21 +39,44 @@ jobs:
       - name: Package
         if: success()
         run: mvn -B -ntp -DskipTests package
+      # Each deployment runs only when its secrets are configured; otherwise it is skipped with a
+      # warning, so a repository without them keeps a green CI (#83). Secrets cannot be used in
+      # `if:` directly, so this step turns their presence into outputs.
+      - name: Check deployment secrets
+        id: deploy_config
+        if: success() && github.ref == 'refs/heads/main'
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -n "$FLY_API_TOKEN" ]; then
+            echo "fly=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "fly=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::FLY_API_TOKEN is not configured; skipping the Fly.io deployment."
+          fi
+          if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
+            echo "docker=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "docker=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::DOCKERHUB_USERNAME / DOCKERHUB_TOKEN are not configured; skipping the Docker Hub push."
+          fi
       - uses: superfly/flyctl-actions/setup-flyctl@master
-        if: success() && github.ref == 'refs/heads/main'
+        if: success() && github.ref == 'refs/heads/main' && steps.deploy_config.outputs.fly == 'true'
       - name: Deploy to fly.io
-        if: success() && github.ref == 'refs/heads/main'
+        if: success() && github.ref == 'refs/heads/main' && steps.deploy_config.outputs.fly == 'true'
         run: flyctl deploy --remote-only
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       - name: Login to DockerHub
-        if: success() && github.ref == 'refs/heads/main'
+        if: success() && github.ref == 'refs/heads/main' && steps.deploy_config.outputs.docker == 'true'
         uses: docker/login-action@v4.6.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Push to Docker Hub
-        if: success() && github.ref == 'refs/heads/main'
+        if: success() && github.ref == 'refs/heads/main' && steps.deploy_config.outputs.docker == 'true'
         id: docker_build
         uses: docker/build-push-action@v7.3.0
         with:
@@ -79,6 +102,20 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Publishing needs GitHub Pages enabled (Settings > Pages > Source: GitHub Actions); without
+      # it, skip with a warning instead of failing the run (#83).
+      - name: Check GitHub Pages
+        id: pages_config
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" > /dev/null 2>&1; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::GitHub Pages is not enabled for this repository; skipping the report publication."
+          fi
       - name: Deploy to GitHub Pages
         id: deployment
+        if: steps.pages_config.outputs.enabled == 'true'
         uses: actions/deploy-pages@v5.0.0
