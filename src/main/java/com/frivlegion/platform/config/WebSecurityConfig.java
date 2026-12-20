@@ -55,14 +55,12 @@ public class WebSecurityConfig {
                 .requestMatchers("/games", "/games/**").hasRole("ADMIN")
                 // Players: registration only through /auth/register (#40), public profiles
                 // without email (#25), self-service PATCH/DELETE checked by PlayerEventHandler (#29).
-                .requestMatchers(HttpMethod.POST, "/players").permitAll() // answered 405 by PlayerEventHandler
+                .requestMatchers(HttpMethod.POST, "/players", "/players/").denyAll()
                 .requestMatchers(HttpMethod.GET, "/players").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/players/**").permitAll()
                 .requestMatchers(HttpMethod.PATCH, "/players/*").authenticated()
                 .requestMatchers(HttpMethod.DELETE, "/players/*").authenticated()
                 .requestMatchers("/players", "/players/**").denyAll()
-                // Template records: public ones can be read without logging in.
-                .requestMatchers(HttpMethod.GET, "/records", "/records/*").permitAll()
                 .anyRequest().authenticated())
             .csrf((csrf) -> csrf.disable())
             .sessionManagement((session) -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

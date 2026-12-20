@@ -1,8 +1,6 @@
 package com.frivlegion.platform.config;
 import com.frivlegion.platform.domain.Player;
-import com.frivlegion.platform.domain.Record;
 import com.frivlegion.platform.repository.PlayerRepository;
-import com.frivlegion.platform.repository.RecordRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -16,17 +14,11 @@ public class DBInitialization {
     String defaultPassword;
 
     private final Environment environment;
-
-    private final RecordRepository recordRepository;
     private final PlayerRepository playerRepository;
 
-    public DBInitialization(
-            Environment environment,
-            PlayerRepository playerRepository,
-            RecordRepository recordRepository) {
+    public DBInitialization(Environment environment, PlayerRepository playerRepository) {
         this.environment = environment;
         this.playerRepository = playerRepository;
-        this.recordRepository = recordRepository;
     }
 
     @PostConstruct
@@ -48,20 +40,13 @@ public class DBInitialization {
             admin.setAdmin(true);
             playerRepository.save(admin);
         }
-        if (environment.matchesProfiles("test")) {
-            if (!playerRepository.existsByUsername("test")) {
-                Player player = new Player();
-                player.setUsername("test");
-                player.setEmail("test@sample.app");
-                player.setRawPassword(defaultPassword);
-                player.encodePassword();
-                player = playerRepository.save(player);
-                Record record = new Record();
-                record.setName("My test record");
-                record.setDescription("A record used for testing purposes, nothing more, nothing less...");
-                record.setOwnedBy(player);
-                recordRepository.save(record);
-            }
+        if (environment.matchesProfiles("test") && !playerRepository.existsByUsername("test")) {
+            Player player = new Player();
+            player.setUsername("test");
+            player.setEmail("test@sample.app");
+            player.setRawPassword(defaultPassword);
+            player.encodePassword();
+            playerRepository.save(player);
         }
     }
 }
