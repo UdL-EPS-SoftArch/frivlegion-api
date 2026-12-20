@@ -3,7 +3,6 @@ package com.frivlegion.platform.handler;
 import com.frivlegion.platform.domain.Player;
 import com.frivlegion.platform.repository.GameStateRepository;
 import com.frivlegion.platform.repository.PlayerGameStatsRepository;
-import com.frivlegion.platform.repository.RecordRepository;
 import com.frivlegion.platform.repository.ScoreRepository;
 import com.frivlegion.platform.security.CurrentPlayer;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,18 +34,15 @@ public class PlayerEventHandler {
 
     private final ScoreRepository scoreRepository;
     private final GameStateRepository gameStateRepository;
-    private final RecordRepository recordRepository;
     private final PlayerGameStatsRepository playerGameStatsRepository;
     private final CurrentPlayer currentPlayer;
 
     public PlayerEventHandler(ScoreRepository scoreRepository,
                               GameStateRepository gameStateRepository,
-                              RecordRepository recordRepository,
                               PlayerGameStatsRepository playerGameStatsRepository,
                               CurrentPlayer currentPlayer) {
         this.scoreRepository = scoreRepository;
         this.gameStateRepository = gameStateRepository;
-        this.recordRepository = recordRepository;
         this.playerGameStatsRepository = playerGameStatsRepository;
         this.currentPlayer = currentPlayer;
     }

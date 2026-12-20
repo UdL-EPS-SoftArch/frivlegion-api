@@ -15,7 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Component
 @RepositoryEventHandler
@@ -69,7 +69,7 @@ public class ScoreEventHandler {
         if (value > stats.getBestScore()) {
             stats.setBestScore(value);
         }
-        LocalDateTime achievedAt = score.getAchievedAt() != null ? score.getAchievedAt() : LocalDateTime.now();
+        Instant achievedAt = score.getAchievedAt() != null ? score.getAchievedAt() : Instant.now();
         if (stats.getLastPlayedAt() == null || achievedAt.isAfter(stats.getLastPlayedAt())) {
             stats.setLastPlayedAt(achievedAt);
         }
