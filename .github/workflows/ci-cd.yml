@@ -64,8 +64,22 @@ jobs:
           fi
       - uses: superfly/flyctl-actions/setup-flyctl@master
         if: success() && github.ref == 'refs/heads/main' && steps.deploy_config.outputs.fly == 'true'
-      - name: Deploy to fly.io
+      # A token alone is not enough: the app named in fly.toml must exist in the token's Fly.io
+      # organization, or flyctl fails with "app not found" (#83).
+      - name: Check Fly.io app
+        id: fly_app
         if: success() && github.ref == 'refs/heads/main' && steps.deploy_config.outputs.fly == 'true'
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          if flyctl status > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::The Fly.io app in fly.toml does not exist for this FLY_API_TOKEN (or the token cannot reach it); skipping the Fly.io deployment."
+          fi
+      - name: Deploy to fly.io
+        if: success() && github.ref == 'refs/heads/main' && steps.fly_app.outputs.exists == 'true'
         run: flyctl deploy --remote-only
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
