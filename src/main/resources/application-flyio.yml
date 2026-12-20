@@ -1,16 +1,16 @@
-allowed-origins: "https://react-template.vercel.app,https://react-template-*.vercel.app"
-default-password: password
+# CORS: override via env ALLOWED_ORIGINS (comma-separated). Defaults align with common Vercel preview/prod URLs.
+allowed-origins: "${ALLOWED_ORIGINS:https://frivlegion.vercel.app,https://frivlegion-front.vercel.app,https://frivlegion-*.vercel.app,https://frivlegion-front-*.vercel.app}"
 
 server:
   port: 8080
   address: 0.0.0.0
 
 logging:
-    level:
-        org:
-            hibernate: info
-            springframework: info
-        com:
-            zaxxer:
-                hikari: info
-        root: info
+  level:
+    org:
+      hibernate: info
+      springframework: info
+    com:
+      zaxxer:
+        hikari: info
+    root: info
