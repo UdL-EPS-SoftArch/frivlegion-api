@@ -9,7 +9,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -47,7 +47,7 @@ public class IdentityController {
       String uri,
       String username,
       String email,
-      LocalDateTime createdAt,
+      Instant createdAt,
       List<String> roles) {
   }
 }

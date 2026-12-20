@@ -5,7 +5,7 @@ FrivLegion is a centralized web platform for casual minigames. Additional detail
 [![Open Issues](https://img.shields.io/github/issues-raw/UdL-EPS-SoftArch/frivlegion?logo=github)](https://github.com/orgs/UdL-EPS-SoftArch/projects/12)
 [![CI/CD](https://github.com/UdL-EPS-SoftArch/frivlegion/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/UdL-EPS-SoftArch/frivlegion/actions)
 [![Cucumber Reports](https://img.shields.io/badge/cucumber-reports-brightgreen)](https://UdL-EPS-SoftArch.github.io/frivlegion/reports/cucumber-report.html)
-[![Deployment status](https://img.shields.io/uptimerobot/status/m792691238-18db2a43adf8d8ded474f885)](https://frivlegion.fly.dev/records)
+[![Deployment status](https://img.shields.io/uptimerobot/status/m792691238-18db2a43adf8d8ded474f885)](https://frivlegion.fly.dev/games)
 
 ## Vision
 
@@ -19,12 +19,11 @@ FrivLegion is a centralized web platform for casual minigames. Additional detail
 
 | USER                          | ADMIN                |
 |-------------------------------|----------------------|
-| Register                      |                      |
-| Login                         |                      |
-| Create Record                 |                      |
-| Retrieve Record               |                      |
-| Update Record                 |                      |
-| Delete Record                 |                      |
+| Register / Login              | Manage game catalog  |
+| Browse games and leaderboard  |                      |
+| Submit scores                 |                      |
+| Save/load game state          |                      |
+| Manage own profile            |                      |
 
 ## Entities Model
 
@@ -34,28 +33,42 @@ classDiagram
         uri : String
     }
 
-    class UserDetails
-    <<interface>> UserDetails
-
-    class User  {
-        username : String
-        password : String
-        email : String
-    }
-
-    class Record {
+    class Player {
         id: Long
-        name: String
-        description: String
-        created: ZonedDateTime
-        modified: ZonedDateTime
-        status: Status
+        username: String
+        email: String
+        createdAt: Instant
     }
 
-    UriEntity <|-- User
-    UserDetails <|-- User
-    UriEntity <|-- Record
-    User "1" <-- "*" Record: ownedBy
+    class Game {
+        id: String
+        title: String
+        description: String
+        category: String
+        isActive: Boolean
+    }
+
+    class Score {
+        id: Long
+        scoreValue: Integer
+        eventId: String
+        achievedAt: Instant
+    }
+
+    class GameState {
+        id: Long
+        payload: String
+        updatedAt: Instant
+    }
+
+    UriEntity <|-- Player
+    UriEntity <|-- Game
+    UriEntity <|-- Score
+    UriEntity <|-- GameState
+    Player "1" <-- "*" Score: player
+    Game "1" <-- "*" Score: game
+    Player "1" <-- "*" GameState: player
+    Game "1" <-- "*" GameState: game
 ```
 
 ## Profiles and Default Data
@@ -84,7 +97,7 @@ The GitHub Actions workflow (`.github/workflows/ci-cd.yml`) runs on every pull r
 
 ### Database initialization
 
-- Database schema is managed with Flyway migrations in `src/main/resources/db/migration/` (`V1` initial schema, `V2` unique game state, `V3` admin role, `V4` game URL and catalog seed).
+- Database schema is managed with Flyway migrations in `src/main/resources/db/migration/` (`V1` initial schema, `V2` unique game state, `V3` admin role, `V4` game URL and catalog seed, `V5` score eventId idempotency).
 - Migrations run automatically on application/test startup, so the CI environment initializes the basic schema before executing tests.
 
 ### Testing commands
